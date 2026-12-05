@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+{% block title %}Compras - Tiaximaroa{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h3>Compras</h3>
+  <span class="badge bg-dark fs-6">Acumulado: ${{ "{:,.2f}".format(total_acumulado) }}</span>
+</div>
+
+<div class="card shadow-sm mb-4">
+  <div class="card-header bg-white fw-bold">Registrar Nueva Compra</div>
+  <div class="card-body">
+    <form method="POST">
+      <div class="row mb-3">
+        <div class="col-md-6">
+          <label class="form-label">Proveedor</label>
+          <select name="id_proveedor" class="form-select" required>
+            <option value="">-- Selecciona proveedor --</option>
+            {% for p in proveedores %}
+              <option value="{{ p.id_proveedor }}">{{ p.nombre_empresa }} ({{ p.contacto or "Sin contacto" }})</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+
+      <table class="table table-bordered align-middle" id="tblCompra">
+        <thead class="table-light">
+          <tr>
+            <th>Material</th>
+            <th style="width: 18%;">Cantidad</th>
+            <th style="width: 20%;">Precio Unitario</th>
+            <th style="width: 15%;">Subtotal</th>
+            <th style="width: 7%;"></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="fila-c">
+            <td>
+              <select name="id_material[]" class="form-select sel-mat" required>
+                <option value="">-- Material --</option>
+                {% for m in materiales %}
+                  <option value="{{ m.id_material }}" data-costo="{{ m.costo_unitario or 0 }}">
+                    {{ m.nombre_material }} ({{ m.unidad_medida }} | Stock: {{ m.stock }})
+                  </option>
+                {% endfor %}
+              </select>
+            </td>
+            <td><input type="number" step="0.01" min="0.01" name="cantidad[]" class="form-control inp-cant" required /></td>
+            <td><input type="number" step="0.01" min="0" name="precio_unitario[]" class="form-control inp-pre" required /></td>
+            <td class="text-end sub-c">$0.00</td>
+            <td class="text-center"><button type="button" class="btn btn-sm btn-outline-danger del-c">✕</button></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <button type="button" class="btn btn-sm btn-outline-primary" id="addFilaC">+ Agregar material</button>
+        <div class="fs-5 fw-bold">Total: <span id="totCompra">$0.00</span></div>
+      </div>
+      <button type="submit" class="btn btn-success">Guardar Compra</button>
+    </form>
+  </div>
+</div>
+
+<div class="card shadow-sm">
+  <div class="card-header bg-white fw-bold">Historial de Compras</div>
+  <div class="card-body p-0">
+    <table class="table table-striped mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>ID</th><th>Proveedor</th><th>Fecha</th><th class="text-end">Partidas</th><th class="text-end">Unidades</th><th class="text-end">Total</th><th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for c in lista_compras %}
+        <tr>
+          <td>#{{ c.id_compra }}</td>
+          <td>{{ c.proveedor or "-" }}</td>
+          <td>{{ c.fecha_compra }}</td>
+          <td class="text-end">{{ c.partidas }}</td>
+          <td class="text-end">{{ c.unidades }}</td>
+          <td class="text-end fw-bold">${{ "{:,.2f}".format(c.total or 0) }}</td>
+          <td class="text-end"><a href="{{ url_for('compra_detalle', id_compra=c.id_compra) }}" class="btn btn-sm btn-outline-secondary">Detalle</a></td>
+        </tr>
+        {% else %}
+        <tr><td colspan="7" class="text-center text-muted py-3">Sin compras registradas.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const tbC = document.querySelector("#tblCompra tbody");
+  function calcC() {
+    let t = 0;
+    document.querySelectorAll(".fila-c").forEach(f => {
+      const c = parseFloat(f.querySelector(".inp-cant").value) || 0;
+      const p = parseFloat(f.querySelector(".inp-pre").value) || 0;
+      const s = c * p;
+      t += s;
+      f.querySelector(".sub-c").textContent = "$" + s.toLocaleString("es-MX", {minimumFractionDigits: 2, maximumFractionDigits: 2});
+    });
+    document.getElementById("totCompra").textContent = "$" + t.toLocaleString("es-MX", {minimumFractionDigits: 2, maximumFractionDigits: 2});
+  }
+  tbC.addEventListener("change", e => {
+    if (e.target.classList.contains("sel-mat")) {
+      const costo = e.target.selectedOptions[0]?.getAttribute("data-costo");
+      const inp = e.target.closest(".fila-c").querySelector(".inp-pre");
+      if (costo && !inp.value) inp.value = costo;
+    }
+    calcC();
+  });
+  tbC.addEventListener("input", calcC);
+  tbC.addEventListener("click", e => {
+    if (e.target.classList.contains("del-c") && document.querySelectorAll(".fila-c").length > 1) {
+      e.target.closest(".fila-c").remove();
+      calcC();
+    }
+  });
+  document.getElementById("addFilaC").addEventListener("click", () => {
+    const clon = document.querySelector(".fila-c").cloneNode(true);
+    clon.querySelectorAll("input, select").forEach(el => el.value = "");
+    clon.querySelector(".sub-c").textContent = "$0.00";
+    tbC.appendChild(clon);
+  });
+</script>
+{% endblock %}

@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+{% block title %}Modelos y Materiales - Tiaximaroa{% endblock %}
+{% block content %}
+<h3 class="mb-4">Modelos de Tarimas, Recetas y Materiales</h3>
+
+<div class="row g-4 mb-4">
+  <div class="col-lg-6">
+    <div class="card shadow-sm">
+      <div class="card-header bg-white fw-bold">Nuevo Modelo de Tarima</div>
+      <div class="card-body">
+        <form method="POST" class="row g-3">
+          <input type="hidden" name="accion" value="crear_modelo" />
+          <div class="col-md-6">
+            <label class="form-label">Nombre del modelo</label>
+            <input type="text" name="nombre_modelo" class="form-control" required />
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Precio de venta</label>
+            <input type="number" step="0.01" min="0" name="precio_venta" class="form-control" required />
+          </div>
+          <div class="col-12">
+            <label class="form-label">Descripción</label>
+            <input type="text" name="descripcion" class="form-control" />
+          </div>
+          <div class="col-12">
+            <button type="submit" class="btn btn-primary">Guardar Modelo</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="card shadow-sm">
+      <div class="card-header bg-white fw-bold">Agregar Material a Receta (receta_tarima)</div>
+      <div class="card-body">
+        <form method="POST" class="row g-3">
+          <input type="hidden" name="accion" value="agregar_receta" />
+          <div class="col-md-5">
+            <label class="form-label">Modelo</label>
+            <select name="id_modelo" class="form-select" required>
+              <option value="">-- Modelo --</option>
+              {% for mo in lista_modelos %}
+                <option value="{{ mo.id_modelo }}">{{ mo.nombre_modelo }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Material</label>
+            <select name="id_material" class="form-select" required>
+              <option value="">-- Material --</option>
+              {% for ma in materiales %}
+                <option value="{{ ma.id_material }}">{{ ma.nombre_material }} ({{ ma.unidad_medida }})</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label">Cant. Req.</label>
+            <input type="number" step="0.01" min="0.01" name="cantidad_requerida" class="form-control" required />
+          </div>
+          <div class="col-12">
+            <button type="submit" class="btn btn-success">Agregar a Receta</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card shadow-sm mb-4">
+  <div class="card-header bg-white fw-bold">Nuevo Material</div>
+  <div class="card-body">
+    <form method="POST" class="row g-3">
+      <input type="hidden" name="accion" value="crear_material" />
+      <div class="col-md-3">
+        <label class="form-label">Nombre</label>
+        <input type="text" name="nombre_material" class="form-control" required />
+      </div>
+      <div class="col-md-2">
+        <label class="form-label">Unidad</label>
+        <input type="text" name="unidad_medida" class="form-control" placeholder="Pieza, Kg, Litro" required />
+      </div>
+      <div class="col-md-2">
+        <label class="form-label">Stock inicial</label>
+        <input type="number" step="0.01" min="0" name="stock" class="form-control" value="0" required />
+      </div>
+      <div class="col-md-2">
+        <label class="form-label">Stock mínimo</label>
+        <input type="number" step="0.01" min="0" name="stock_minimo" class="form-control" value="0" required />
+      </div>
+      <div class="col-md-2">
+        <label class="form-label">Costo unitario</label>
+        <input type="number" step="0.01" min="0" name="costo_unitario" class="form-control" value="0" required />
+      </div>
+      <div class="col-md-1 d-flex align-items-end">
+        <button type="submit" class="btn btn-dark w-100">+</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="card shadow-sm">
+  <div class="card-header bg-white fw-bold">Recetas Configuradas</div>
+  <div class="card-body p-0">
+    <table class="table table-striped mb-0">
+      <thead class="table-light">
+        <tr><th>Modelo</th><th>Material</th><th>Unidad</th><th class="text-end">Cantidad por Tarima</th></tr>
+      </thead>
+      <tbody>
+        {% for r in recetas %}
+        <tr>
+          <td>{{ r.nombre_modelo }}</td>
+          <td>{{ r.nombre_material }}</td>
+          <td>{{ r.unidad_medida }}</td>
+          <td class="text-end">{{ r.cantidad_requerida }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

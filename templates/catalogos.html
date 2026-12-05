@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% block title %}Catálogos - Tiaximaroa{% endblock %}
+{% block content %}
+<h3 class="mb-4">Clientes, Proveedores y Empleados</h3>
+
+<div class="row g-4 mb-4">
+  <div class="col-lg-4">
+    <div class="card shadow-sm">
+      <div class="card-header bg-white fw-bold">Nuevo Cliente</div>
+      <div class="card-body">
+        <form method="POST">
+          <input type="hidden" name="tipo" value="cliente" />
+          <div class="mb-2"><input type="text" name="nombre" class="form-control" placeholder="Nombre" required /></div>
+          <div class="mb-2"><input type="text" name="empresa" class="form-control" placeholder="Empresa" /></div>
+          <div class="mb-2"><input type="text" name="telefono" class="form-control" placeholder="Teléfono" /></div>
+          <div class="mb-2"><input type="email" name="correo" class="form-control" placeholder="Correo" /></div>
+          <div class="mb-3"><input type="text" name="direccion" class="form-control" placeholder="Dirección" /></div>
+          <button type="submit" class="btn btn-primary w-100">Guardar Cliente</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="card shadow-sm">
+      <div class="card-header bg-white fw-bold">Nuevo Proveedor</div>
+      <div class="card-body">
+        <form method="POST">
+          <input type="hidden" name="tipo" value="proveedor" />
+          <div class="mb-2"><input type="text" name="nombre_empresa" class="form-control" placeholder="Nombre empresa" required /></div>
+          <div class="mb-2"><input type="text" name="contacto" class="form-control" placeholder="Contacto" /></div>
+          <div class="mb-2"><input type="text" name="telefono" class="form-control" placeholder="Teléfono" /></div>
+          <div class="mb-2"><input type="email" name="correo" class="form-control" placeholder="Correo" /></div>
+          <div class="mb-3"><input type="text" name="direccion" class="form-control" placeholder="Dirección" /></div>
+          <button type="submit" class="btn btn-success w-100">Guardar Proveedor</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="card shadow-sm">
+      <div class="card-header bg-white fw-bold">Nuevo Empleado</div>
+      <div class="card-body">
+        <form method="POST">
+          <input type="hidden" name="tipo" value="empleado" />
+          <div class="mb-2"><input type="text" name="nombre" class="form-control" placeholder="Nombre" required /></div>
+          <div class="mb-2"><input type="text" name="apellido_paterno" class="form-control" placeholder="Apellido paterno" required /></div>
+          <div class="mb-2"><input type="text" name="apellido_materno" class="form-control" placeholder="Apellido materno" /></div>
+          <div class="mb-2"><input type="text" name="telefono" class="form-control" placeholder="Teléfono" /></div>
+          <div class="mb-2"><input type="text" name="direccion" class="form-control" placeholder="Dirección" /></div>
+          <div class="mb-2"><input type="number" step="0.01" name="salario" class="form-control" placeholder="Salario" required /></div>
+          <div class="mb-2"><input type="text" name="puesto" class="form-control" placeholder="Puesto" required /></div>
+          <div class="mb-2"><input type="date" name="fecha_ingreso" class="form-control" /></div>
+          <div class="mb-3">
+            <select name="estado" class="form-select">
+              <option value="ACTIVO">ACTIVO</option>
+              <option value="BAJA">BAJA</option>
+            </select>
+          </div>
+          <button type="submit" class="btn btn-dark w-100">Guardar Empleado</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card shadow-sm mb-4">
+  <div class="card-header bg-white fw-bold">Clientes ({{ clientes|length }})</div>
+  <div class="card-body p-0">
+    <table class="table table-striped mb-0">
+      <thead class="table-light"><tr><th>Nombre</th><th>Empresa</th><th>Teléfono</th><th>Correo</th><th>Dirección</th></tr></thead>
+      <tbody>
+        {% for cl in clientes %}
+        <tr><td>{{ cl.nombre }}</td><td>{{ cl.empresa or "-" }}</td><td>{{ cl.telefono or "-" }}</td><td>{{ cl.correo or "-" }}</td><td>{{ cl.direccion or "-" }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="card shadow-sm mb-4">
+  <div class="card-header bg-white fw-bold">Proveedores ({{ proveedores|length }})</div>
+  <div class="card-body p-0">
+    <table class="table table-striped mb-0">
+      <thead class="table-light"><tr><th>Empresa</th><th>Contacto</th><th>Teléfono</th><th>Correo</th><th>Dirección</th></tr></thead>
+      <tbody>
+        {% for p in proveedores %}
+        <tr><td>{{ p.nombre_empresa }}</td><td>{{ p.contacto or "-" }}</td><td>{{ p.telefono or "-" }}</td><td>{{ p.correo or "-" }}</td><td>{{ p.direccion or "-" }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="card shadow-sm">
+  <div class="card-header bg-white fw-bold">Empleados ({{ empleados|length }})</div>
+  <div class="card-body p-0">
+    <table class="table table-striped mb-0">
+      <thead class="table-light"><tr><th>Nombre</th><th>Puesto</th><th>Salario</th><th>Ingreso</th><th>Estado</th></tr></thead>
+      <tbody>
+        {% for e in empleados %}
+        <tr>
+          <td>{{ e.nombre }} {{ e.apellido_paterno or "" }} {{ e.apellido_materno or "" }}</td>
+          <td>{{ e.puesto or "-" }}</td>
+          <td>${{ "{:,.2f}".format(e.salario or 0) }}</td>
+          <td>{{ e.fecha_ingreso or "-" }}</td>
+          <td>{{ e.estado }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

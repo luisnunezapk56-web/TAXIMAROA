@@ -1,0 +1,157 @@
+{% extends "base.html" %}
+{% block title %}Panel - Tiaximaroa{% endblock %}
+{% block content %}
+<h3 class="mb-4">Panel General</h3>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-3">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <div class="text-muted small">Total Compras</div>
+        <div class="fs-4 fw-bold text-danger">${{ "{:,.2f}".format(stats.total_compras) }}</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <div class="text-muted small">Total Ventas</div>
+        <div class="fs-4 fw-bold text-success">${{ "{:,.2f}".format(stats.total_ventas) }}</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <div class="text-muted small">Tarimas Producidas</div>
+        <div class="fs-4 fw-bold text-primary">{{ stats.total_producido }}</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <div class="text-muted small">Clientes Registrados</div>
+        <div class="fs-4 fw-bold">{{ stats.clientes }}</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4 mb-4">
+  <div class="col-lg-6">
+    <div class="card shadow-sm h-100">
+      <div class="card-header bg-white fw-bold">Resumen de Modelos (vw_resumen_empresa)</div>
+      <div class="card-body p-0">
+        <table class="table table-striped mb-0">
+          <thead class="table-light">
+            <tr>
+              <th>Modelo</th>
+              <th class="text-end">Existencias</th>
+              <th class="text-end">Precio Venta</th>
+              <th class="text-end">Valor Inventario</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for r in resumen %}
+            <tr>
+              <td>{{ r.nombre_modelo }}</td>
+              <td class="text-end">{{ r.existencias }}</td>
+              <td class="text-end">${{ "{:,.2f}".format(r.precio_venta or 0) }}</td>
+              <td class="text-end">${{ "{:,.2f}".format(r.valor_inventario or 0) }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="card shadow-sm h-100">
+      <div class="card-header bg-white fw-bold">Materiales</div>
+      <div class="card-body p-0">
+        <table class="table table-bordered mb-0">
+          <thead class="table-light">
+            <tr>
+              <th>Material</th>
+              <th>Unidad</th>
+              <th class="text-end">Stock</th>
+              <th class="text-end">Mínimo</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for m in materiales %}
+            {% set bajo = (m.stock or 0) <= (m.stock_minimo or 0) %}
+            <tr class="{{ 'table-warning' if bajo else '' }}">
+              <td>{{ m.nombre_material }}</td>
+              <td>{{ m.unidad_medida }}</td>
+              <td class="text-end">{{ m.stock }}</td>
+              <td class="text-end">{{ m.stock_minimo }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-6">
+    <div class="card shadow-sm">
+      <div class="card-header bg-white d-flex justify-content-between">
+        <span class="fw-bold">Últimas Compras</span>
+        <a href="{{ url_for('compras') }}" class="btn btn-sm btn-outline-primary">Ver todas</a>
+      </div>
+      <div class="card-body p-0">
+        <table class="table table-hover mb-0">
+          <thead class="table-light">
+            <tr><th>#</th><th>Proveedor</th><th>Fecha</th><th class="text-end">Total</th></tr>
+          </thead>
+          <tbody>
+            {% for c in compras %}
+            <tr>
+              <td><a href="{{ url_for('compra_detalle', id_compra=c.id_compra) }}">#{{ c.id_compra }}</a></td>
+              <td>{{ c.proveedor or "-" }}</td>
+              <td>{{ c.fecha_compra }}</td>
+              <td class="text-end">${{ "{:,.2f}".format(c.total or 0) }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="4" class="text-center text-muted py-3">Sin compras.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="card shadow-sm">
+      <div class="card-header bg-white d-flex justify-content-between">
+        <span class="fw-bold">Últimas Ventas</span>
+        <a href="{{ url_for('ventas') }}" class="btn btn-sm btn-outline-success">Ver todas</a>
+      </div>
+      <div class="card-body p-0">
+        <table class="table table-hover mb-0">
+          <thead class="table-light">
+            <tr><th>#</th><th>Cliente</th><th>Fecha</th><th class="text-end">Total</th></tr>
+          </thead>
+          <tbody>
+            {% for v in ventas %}
+            <tr>
+              <td><a href="{{ url_for('venta_detalle', id_venta=v.id_venta) }}">#{{ v.id_venta }}</a></td>
+              <td>{{ v.cliente or "-" }}{% if v.empresa %} ({{ v.empresa }}){% endif %}</td>
+              <td>{{ v.fecha_venta }}</td>
+              <td class="text-end">${{ "{:,.2f}".format(v.total or 0) }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="4" class="text-center text-muted py-3">Sin ventas.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% block title %}Producción - Tiaximaroa{% endblock %}
+{% block content %}
+<h3 class="mb-4">Producción de Tarimas</h3>
+
+<div class="card shadow-sm mb-4">
+  <div class="card-header bg-white fw-bold">Registrar Producción (Procedimiento Almacenado)</div>
+  <div class="card-body">
+    <form method="POST" class="row g-3">
+      <div class="col-md-3">
+        <label class="form-label">Modelo</label>
+        <select name="id_modelo" class="form-select" required>
+          <option value="">-- Modelo --</option>
+          {% for m in modelos %}
+            <option value="{{ m.id_modelo }}">{{ m.nombre_modelo }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-2">
+        <label class="form-label">Cantidad</label>
+        <input type="number" min="1" name="cantidad" class="form-control" required />
+      </div>
+      <div class="col-md-3">
+        <label class="form-label">Empleado</label>
+        <select name="id_empleado" class="form-select" required>
+          <option value="">-- Empleado --</option>
+          {% for e in empleados %}
+            <option value="{{ e.id_empleado }}">{{ e.nombre_completo }} ({{ e.puesto }})</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-2">
+        <label class="form-label">Procedimiento</label>
+        <select name="sp" class="form-select">
+          <option value="sp_registrar_produccion">sp_registrar_produccion</option>
+          <option value="sp_producir_tarimas">sp_producir_tarimas</option>
+        </select>
+      </div>
+      <div class="col-md-2 d-flex align-items-end">
+        <button type="submit" class="btn btn-primary w-100">Ejecutar</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-4">
+    <div class="card shadow-sm">
+      <div class="card-header bg-white fw-bold">Inventario (vw_inventario_general)</div>
+      <div class="card-body p-0">
+        <table class="table table-bordered mb-0">
+          <thead class="table-light">
+            <tr><th>Modelo</th><th class="text-end">Existencias</th><th class="text-end">Precio</th></tr>
+          </thead>
+          <tbody>
+            {% for inv in inventario_tarimas %}
+            <tr>
+              <td>{{ inv.nombre_modelo }}</td>
+              <td class="text-end">{{ inv.existencias }}</td>
+              <td class="text-end">${{ "{:,.2f}".format(inv.precio_venta or 0) }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="3" class="text-center text-muted py-3">Sin inventario.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-8">
+    <div class="card shadow-sm">
+      <div class="card-header bg-white fw-bold">Historial de Producción</div>
+      <div class="card-body p-0">
+        <table class="table table-striped mb-0">
+          <thead class="table-light">
+            <tr><th>ID</th><th>Modelo</th><th class="text-end">Cantidad</th><th>Empleado</th><th>Fecha</th></tr>
+          </thead>
+          <tbody>
+            {% for h in historial %}
+            <tr>
+              <td>#{{ h.id_produccion }}</td>
+              <td>{{ h.nombre_modelo }}</td>
+              <td class="text-end">{{ h.cantidad_producida }}</td>
+              <td>{{ h.empleado or "-" }}</td>
+              <td>{{ h.fecha_produccion }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="5" class="text-center text-muted py-3">Sin registros.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
